@@ -2,7 +2,7 @@
 
 > **This mod was developed by Gemini.**
 
-Right-click stash items in **SPT 5.0** to quick-sell them at live Flea Market prices, with vanilla commission calculation, Flea reputation sync, and automatic stripping of sellable attachments and armor plates.
+Right-click stash items to quick-sell them at live Flea Market prices, with vanilla commission calculation, Flea reputation sync, and automatic stripping of sellable attachments and armor plates.
 
 ## F12 Settings
 
@@ -15,7 +15,7 @@ Right-click stash items in **SPT 5.0** to quick-sell them at live Flea Market pr
 ## Installation
 
 1. Download `QuickSell-1.0.0.zip` from the latest [Releases](https://github.com/Mandelbrot41/SPT-QuickSell/releases) page (or via the Forge mod page).
-2. Extract it directly into your **SPT 5.0 root directory** (merging `BepInEx/` and `SPT_Runtime/`).
+2. Extract it directly into your **SPT root directory** (merging `BepInEx/` and `SPT_Runtime/`).
 
 ## Notes
 
@@ -37,7 +37,7 @@ Released under the [MIT License](LICENSE).
 
 > **本模组由 Gemini 开发。**
 
-在 **SPT 5.0** 仓库中右键物品即可按跳蚤市场实时价格“一键出售”，支持原版真实手续费、跳蚤信誉实时同步，以及自动拆解出售可售配件与防弹插板。
+在仓库中右键物品即可按跳蚤市场实时价格“一键出售”，支持原版真实手续费、跳蚤信誉实时同步，以及自动拆解出售可售配件与防弹插板。
 
 ## F12 配置选项
 
@@ -50,7 +50,7 @@ Released under the [MIT License](LICENSE).
 ## 安装步骤
 
 1. 在 [Releases](https://github.com/Mandelbrot41/SPT-QuickSell/releases) 页面（或 Forge 模组页）下载 `QuickSell-1.0.0.zip`。
-2. 将压缩包直接解压到你的 **SPT 5.0 根目录**（合并 `BepInEx/` 与 `SPT_Runtime/` 文件夹即可）。
+2. 将压缩包直接解压到你的 **SPT 根目录**（合并 `BepInEx/` 与 `SPT_Runtime/` 文件夹即可）。
 
 ## 说明
 
