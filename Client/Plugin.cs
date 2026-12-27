@@ -16,7 +16,7 @@ namespace QuickCashExchangeClient;
 [BepInDependency("com.bepis.bepinex.configurationmanager", BepInDependency.DependencyFlags.SoftDependency)]
 public class Plugin : BasePlugin
 {
-    public const string PluginVersion = "2.1.2";
+    public const string PluginVersion = "1.0.0";
     private const string SectionCurrency = "1. Currency";
     private const string SectionFlea = "2. Flea Market";
     private const string SectionMode = "3. Sale Mode";
