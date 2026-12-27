@@ -17,6 +17,10 @@ Right-click stash items in **SPT 5.0** to quick-sell them at live Flea Market pr
 1. Download `QuickSell-1.0.0.zip` from the latest [Releases](https://github.com/Mandelbrot41/SPT-QuickSell/releases) page (or via the Forge mod page).
 2. Extract it directly into your **SPT 5.0 root directory** (merging `BepInEx/` and `SPT_Runtime/`).
 
+## Notes
+
+- **UI Fixes** multi-select support will be added once UI Fixes updates for SPT 5.0.
+
 ## Build from Source
 
 Requirements: **.NET 10 SDK** (uses the included `nuget.config`).
@@ -47,6 +51,10 @@ Released under the [MIT License](LICENSE).
 
 1. 在 [Releases](https://github.com/Mandelbrot41/SPT-QuickSell/releases) 页面（或 Forge 模组页）下载 `QuickSell-1.0.0.zip`。
 2. 将压缩包直接解压到你的 **SPT 5.0 根目录**（合并 `BepInEx/` 与 `SPT_Runtime/` 文件夹即可）。
+
+## 说明
+
+- 待 **UI Fixes** 适配 SPT 5.0 后，将第一时间跟进适配多选批量出售功能。
 
 ## 从源码编译
 
