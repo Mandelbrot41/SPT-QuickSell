@@ -50,12 +50,12 @@ internal static class QuickCashLocale
         IsChinese ? "目标物品无效" : "Invalid target item.";
 
     public static string AllContentsUnsellableReason =>
-        IsChinese ? "该物品及其所有配件/内容物均不能在跳蚤市场上出售。" : "This item and all its attachments/contents cannot be sold on the Flea Market.";
+        IsChinese ? "该物品及其内含物品均不能在跳蚤市场上出售。" : "This item and all items inside it cannot be sold on the Flea Market.";
 
     public static string EquippedItemsDisabledWarning =>
         IsChinese
             ? "当前未开启“允许出售身上物品”选项，无法出售角色身上的装备与物品。"
-            : "Selling character items is disabled in settings. Enable it in the F12 menu to sell equipped/carried items.";
+            : "Selling character items is disabled in settings. Enable it in the F12 menu to sell items on your character.";
 
     public static string CannotUseInRaidWarning =>
         IsChinese ? "无法在战局中使用一键出售，请在仓库或主界面中使用。" : "Quick Sell cannot be used during a raid. Use it in your stash or main menu.";
@@ -94,6 +94,9 @@ internal static class QuickCashLocale
             : $"{paymentSummary} (~{eqRub:N0} ₽)";
     }
 
+    private static string Plural(int count, string singular, string plural) =>
+        count == 1 ? singular : plural;
+
     public static string BuildConfirmationDescription(
         int sellableCount,
         string paymentSummary,
@@ -130,15 +133,15 @@ internal static class QuickCashLocale
 
             if (keptInPlaceCount > 0 && keptMailedCount > 0)
             {
-                desc += $"\n\n* 有 {keptInPlaceCount} 件不可售物品/配件将留在原处，{keptMailedCount} 件将随邮件附件退回";
+                desc += $"\n\n* 有 {keptInPlaceCount} 件不可售物品将留在原处，{keptMailedCount} 件将随邮件附件退回";
             }
             else if (keptInPlaceCount > 0)
             {
-                desc += $"\n\n* 有 {keptInPlaceCount} 件不可售物品/配件将留在原处";
+                desc += $"\n\n* 有 {keptInPlaceCount} 件不可售物品将留在原处";
             }
             else if (keptMailedCount > 0)
             {
-                desc += $"\n\n* 有 {keptMailedCount} 件不可售物品/配件将随邮件附件退回";
+                desc += $"\n\n* 有 {keptMailedCount} 件不可售物品将随邮件附件退回";
             }
             return desc;
         }
@@ -147,7 +150,7 @@ internal static class QuickCashLocale
             string desc;
             if (hasEqRub)
             {
-                desc = $"Sell {sellableCount} item(s)?\n\n" +
+                desc = $"Sell {sellableCount} {Plural(sellableCount, "item", "items")}?\n\n" +
                        $"Estimated payout: {paymentSummary} (~{Math.Floor(equivalentRub!.Value):N0} ₽)\n" +
                        $"Fee: {feeRub:N0} ₽";
                 if (ratingGain > 0)
@@ -157,7 +160,7 @@ internal static class QuickCashLocale
             }
             else
             {
-                desc = $"Sell {sellableCount} item(s)?\n\n" +
+                desc = $"Sell {sellableCount} {Plural(sellableCount, "item", "items")}?\n\n" +
                        $"Estimated payout: {paymentSummary} (Fee: {feeRub:N0} ₽";
                 if (ratingGain > 0)
                 {
@@ -168,15 +171,15 @@ internal static class QuickCashLocale
 
             if (keptInPlaceCount > 0 && keptMailedCount > 0)
             {
-                desc += $"\n\n* {keptInPlaceCount} non-sellable item(s)/attachment(s) will stay in place; {keptMailedCount} will be returned via mail";
+                desc += $"\n\n* {keptInPlaceCount} non-sellable {Plural(keptInPlaceCount, "item", "items")} will stay in place; {keptMailedCount} will be returned via mail";
             }
             else if (keptInPlaceCount > 0)
             {
-                desc += $"\n\n* {keptInPlaceCount} non-sellable item(s)/attachment(s) will stay in place";
+                desc += $"\n\n* {keptInPlaceCount} non-sellable {Plural(keptInPlaceCount, "item", "items")} will stay in place";
             }
             else if (keptMailedCount > 0)
             {
-                desc += $"\n\n* {keptMailedCount} non-sellable item(s)/attachment(s) will be returned via mail";
+                desc += $"\n\n* {keptMailedCount} non-sellable {Plural(keptMailedCount, "item", "items")} will be returned via mail";
             }
             return desc;
         }
@@ -213,7 +216,7 @@ internal static class QuickCashLocale
         }
         else
         {
-            string text = $"Sold {soldCount} item(s) (+{paymentDisplay}";
+            string text = $"Sold {soldCount} {Plural(soldCount, "item", "items")} (+{paymentDisplay}";
             if (ratingGain > 0)
             {
                 text += $", Rep +{ratingGain:0.##}";
@@ -295,7 +298,7 @@ internal static class QuickCashLocale
     public static string GetSaleModeDescription(bool isChinese) =>
         isChinese
             ? "详细模式：弹出确认弹窗与右下角结算通知，现金与结算明细通过系统邮件发放。\n极简模式：点击后直接出售，不弹确认弹窗与结算通知；现金自动合并并放入仓库顶层，仅在仓库空间不足或有不可售拆出物品时发送简短附件邮件。"
-            : "Detailed: Shows confirmation popup and bottom-right settlement notification; sends cash and breakdown via system mail.\nMinimal: Sells immediately with no popup or settlement notification; merges/places cash directly into top-level stash and sends a short mail only for overflow cash or returned non-sellable items.";
+            : "Detailed: Shows confirmation popup and bottom-right settlement notification; sends cash and breakdown via system mail.\nMinimal: Sells immediately with no popup or settlement notification; merges and places cash directly into top-level stash and sends a short mail only for overflow cash or returned non-sellable items.";
 
     public static string GetSaleModeOptionLabel(string canonicalMode, bool? isChineseOverride = null)
     {

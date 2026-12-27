@@ -1521,25 +1521,28 @@ public class QuickCashService
             : "Detailed";
     }
 
+    private static string Plural(int count, string singular, string plural) =>
+        count == 1 ? singular : plural;
+
     private static string BuildMinimalMailBody(bool isChinese, int overflowCashStackCount, int returnedKeptRootCount)
     {
         if (overflowCashStackCount > 0 && returnedKeptRootCount > 0)
         {
             return isChinese
                 ? $"仓库空间不足且存在不可售物品，共有 {overflowCashStackCount} 堆现金与 {returnedKeptRootCount} 件不可售物品随附件发放。"
-                : $"Insufficient stash space and detached non-sellable items: {overflowCashStackCount} cash stack(s) and {returnedKeptRootCount} non-sellable item(s) attached.";
+                : $"Insufficient stash space and detached non-sellable items: {overflowCashStackCount} cash {Plural(overflowCashStackCount, "stack", "stacks")} and {returnedKeptRootCount} non-sellable {Plural(returnedKeptRootCount, "item", "items")} attached.";
         }
 
         if (overflowCashStackCount > 0)
         {
             return isChinese
                 ? $"仓库空间不足，{overflowCashStackCount} 堆未能放入的现金随附件发放。"
-                : $"Insufficient stash space: {overflowCashStackCount} overflow cash stack(s) attached.";
+                : $"Insufficient stash space: {overflowCashStackCount} overflow cash {Plural(overflowCashStackCount, "stack", "stacks")} attached.";
         }
 
         return isChinese
-            ? $"有 {returnedKeptRootCount} 件不可售物品/配件随邮件附件退回。"
-            : $"{returnedKeptRootCount} non-sellable item(s)/attachment(s) returned via mail.";
+            ? $"有 {returnedKeptRootCount} 件不可售物品随邮件附件退回。"
+            : $"{returnedKeptRootCount} non-sellable {Plural(returnedKeptRootCount, "item", "items")} returned via mail.";
     }
 
     private static bool IsChineseLanguage(string? language)
@@ -1598,7 +1601,7 @@ public class QuickCashService
             string body;
             if (hasEqRub)
             {
-                body = $"Flea Market Settlement: {paymentSummary} (~{Math.Floor(equivalentRub!.Value):N0} ₽) | {sellableCount} item(s) sold";
+                body = $"Flea Market Settlement: {paymentSummary} (~{Math.Floor(equivalentRub!.Value):N0} ₽) | {sellableCount} {Plural(sellableCount, "item", "items")} sold";
                 if (totalFeeRub > 0)
                 {
                     body += $" | Fee {totalFeeRub:N0} ₽";
@@ -1610,7 +1613,7 @@ public class QuickCashService
             }
             else
             {
-                body = $"Flea Market Settlement: {paymentSummary} ({sellableCount} item(s) sold";
+                body = $"Flea Market Settlement: {paymentSummary} ({sellableCount} {Plural(sellableCount, "item", "items")} sold";
                 if (totalFeeRub > 0)
                 {
                     body += $" | Fee {totalFeeRub:N0} ₽";
@@ -1623,7 +1626,7 @@ public class QuickCashService
             }
             if (mailedKeptCount > 0)
             {
-                body += $"\n* {mailedKeptCount} unsellable item(s) returned via attachment";
+                body += $"\n* {mailedKeptCount} non-sellable {Plural(mailedKeptCount, "item", "items")} returned via attachment";
             }
             return body;
         }
