@@ -14,12 +14,12 @@ Right-click stash items to quick-sell them at live Flea Market prices, with vani
 
 ## Installation
 
-1. Download `QuickSell-1.0.0.zip` from the latest [Releases](https://github.com/Mandelbrot41/SPT-QuickSell/releases) page (or via the Forge mod page).
+1. Download `QuickSell-1.1.0.zip` from the latest [Releases](https://github.com/Mandelbrot41/SPT-QuickSell/releases) page (or via the Forge mod page).
 2. Extract it directly into your **SPT root directory** (merging `BepInEx/` and `SPT_Runtime/`).
 
 ## Notes
 
-- **UI Fixes** multi-select support will be added once UI Fixes updates for SPT 5.0.
+- **UI Fixes (7.0+)** multi-select is supported optionally (no hard dependency required—Quick Sell also works standalone without UI Fixes).
 
 ## Build from Source
 
@@ -49,12 +49,12 @@ Released under the [MIT License](LICENSE).
 
 ## 安装步骤
 
-1. 在 [Releases](https://github.com/Mandelbrot41/SPT-QuickSell/releases) 页面（或 Forge 模组页）下载 `QuickSell-1.0.0.zip`。
+1. 在 [Releases](https://github.com/Mandelbrot41/SPT-QuickSell/releases) 页面（或 Forge 模组页）下载 `QuickSell-1.1.0.zip`。
 2. 将压缩包直接解压到你的 **SPT 根目录**（合并 `BepInEx/` 与 `SPT_Runtime/` 文件夹即可）。
 
 ## 说明
 
-- 待 **UI Fixes** 适配 SPT 5.0 后，将第一时间跟进适配多选批量出售功能。
+- 可选支持 **UI Fixes（7.0+）** 多选批量出售（零硬依赖，未安装 UI Fixes 时也可独立正常运行）。
 
 ## 从源码编译
 

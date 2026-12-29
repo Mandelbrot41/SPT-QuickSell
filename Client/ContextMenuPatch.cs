@@ -176,10 +176,19 @@ public static class QuickCashClientValidator
     }
 
     /// <summary>
-    /// 评估右键当前选中的目标（支持单选或未来 UIFixes MultiSelect 多选桥接）
+    /// 评估右键当前选中的目标（支持单选与 UIFixes 7.0+ MultiSelect 多选）
     /// </summary>
     public static IResult EvaluateInteractionState(ItemContext itemContext)
     {
+        return EvaluateInteractionState(itemContext, out _);
+    }
+
+    /// <summary>
+    /// 评估右键当前选中的目标并返回可售根物品数量
+    /// </summary>
+    public static IResult EvaluateInteractionState(ItemContext itemContext, out int sellableSelectedCount)
+    {
+        sellableSelectedCount = 0;
         bool allowSellEquipped = Plugin.AllowSellEquippedItemsConfig?.Value ?? false;
 
         try
@@ -187,26 +196,36 @@ public static class QuickCashClientValidator
             if (MultiSelectBridge.IsActive)
             {
                 var selectedItems = MultiSelectBridge.GetSelectedItemsNonMutating();
-                if (selectedItems.Count == 0)
+                if (selectedItems.Count > 0)
                 {
-                    return new FailedResult(QuickCashLocale.NoItemsSelectedReason);
+                    var eligibleItems = allowSellEquipped
+                        ? selectedItems
+                        : selectedItems.Where(it => !ContextMenuPatch.IsItemOnCharacterBody(it)).ToList();
+
+                    if (eligibleItems.Count == 0)
+                    {
+                        return new FailedResult(QuickCashLocale.EquippedItemsDisabledWarning);
+                    }
+
+                    if (eligibleItems.Count == 1)
+                    {
+                        if (HasAnySellableComponent(eligibleItems[0], out string singleReason))
+                        {
+                            sellableSelectedCount = 1;
+                            return SuccessfulResult.New;
+                        }
+
+                        return new FailedResult(singleReason);
+                    }
+
+                    sellableSelectedCount = eligibleItems.Count(it => HasAnySellableComponent(it, out _));
+                    if (sellableSelectedCount > 0)
+                    {
+                        return SuccessfulResult.New;
+                    }
+
+                    return new FailedResult(QuickCashLocale.NoneSellableReason);
                 }
-
-                var eligibleItems = allowSellEquipped
-                    ? selectedItems
-                    : selectedItems.Where(it => !ContextMenuPatch.IsItemOnCharacterBody(it)).ToList();
-
-                if (eligibleItems.Count == 0)
-                {
-                    return new FailedResult(QuickCashLocale.EquippedItemsDisabledWarning);
-                }
-
-                if (eligibleItems.Any(it => HasAnySellableComponent(it, out _)))
-                {
-                    return SuccessfulResult.New;
-                }
-
-                return new FailedResult(QuickCashLocale.NoneSellableReason);
             }
         }
         catch (Exception ex)
@@ -230,6 +249,7 @@ public static class QuickCashClientValidator
             return new FailedResult(reason);
         }
 
+        sellableSelectedCount = 1;
         return SuccessfulResult.New;
     }
 }
@@ -413,6 +433,7 @@ public static class ContextMenuPatch
                 if (__result == null || __result._dynamicInteractions == null || itemContext == null || itemContext.Item == null) return;
 
                 if (IsInRaid()) return;
+                if (MultiSelectBridge.IsCountingInteractions) return;
 
                 // 仅允许常规玩家仓库/搜索界面交互，排除改装、图鉴、商人、跳蚤等衍生界面
                 if (__result is not BaseInventoryItemContextInteractions) return;
@@ -420,6 +441,16 @@ public static class ContextMenuPatch
 
                 // 单选时若目标是锁定/内置/任务等受限物品，不显示按钮；多选时允许菜单生成并通过预检判定整批是否可卖
                 bool multiSelectActive = MultiSelectBridge.IsActive;
+                List<Item>? selectedItems = null;
+                if (multiSelectActive)
+                {
+                    selectedItems = MultiSelectBridge.GetSelectedItemsNonMutating();
+                    if (selectedItems.Count == 0)
+                    {
+                        multiSelectActive = false;
+                    }
+                }
+
                 bool allowSellEquipped = Plugin.AllowSellEquippedItemsConfig?.Value ?? false;
                 if (!multiSelectActive)
                 {
@@ -433,23 +464,22 @@ public static class ContextMenuPatch
                         return;
                     }
                 }
-                else if (!allowSellEquipped)
+                else if (!allowSellEquipped && selectedItems!.All(IsItemOnCharacterBody))
                 {
-                    var selectedItems = MultiSelectBridge.GetSelectedItemsNonMutating();
-                    if (selectedItems.Count > 0 && selectedItems.All(IsItemOnCharacterBody))
-                    {
-                        return;
-                    }
+                    return;
                 }
 
-                IResult sellResult = QuickCashClientValidator.EvaluateInteractionState(itemContext);
+                IResult sellResult = QuickCashClientValidator.EvaluateInteractionState(itemContext, out int sellableSelectedCount);
                 LastSellResult = sellResult;
                 Sprite? icon = GetAddOfferIcon();
                 Item targetItem = itemContext.Item;
+                string actionLabel = multiSelectActive && sellableSelectedCount > 0
+                    ? $"{QuickCashLocale.ActionLabel} (x{sellableSelectedCount})"
+                    : QuickCashLocale.ActionLabel;
 
                 var dynamicAction = new DynamicContextInteraction(
                     ActionId,
-                    QuickCashLocale.ActionLabel,
+                    actionLabel,
                     new Action(() =>
                     {
                         if (sellResult.Failed) return;

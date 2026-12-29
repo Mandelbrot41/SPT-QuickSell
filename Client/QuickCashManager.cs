@@ -54,6 +54,37 @@ public static class QuickCashManager
                 return;
             }
 
+            // 在异步排空队列前同步捕获多选快照，防止等待期间选区被 UI 事件清空或修改
+            List<Item> items;
+            if (MultiSelectBridge.IsActive)
+            {
+                items = MultiSelectBridge.CombineAndGetSelectedItems();
+                if (items.Count == 0)
+                {
+                    var fallbackItem = singleItem ?? ItemUiContext.Instance?.CurrentItemContext?.Item;
+                    if (fallbackItem != null)
+                    {
+                        items = new List<Item> { fallbackItem };
+                    }
+                }
+            }
+            else if (singleItem != null)
+            {
+                items = new List<Item> { singleItem };
+            }
+            else
+            {
+                var cur = ItemUiContext.Instance?.CurrentItemContext?.Item;
+                if (cur != null) items = new List<Item> { cur };
+                else items = new List<Item>();
+            }
+
+            if (items.Count == 0)
+            {
+                Plugin.LogSource?.LogWarning("[QuickCash] 未找到可出售的目标物品，取消操作");
+                return;
+            }
+
             // 预检排空操作队列：确保玩家此前的拖拽、卸载等网格动作已全部同步到服务端
             var clientSession = GetClientBackendSession();
             if (clientSession != null)
@@ -81,27 +112,13 @@ public static class QuickCashManager
                 }
             }
 
-            List<Item> items;
-            if (MultiSelectBridge.IsActive)
+            items = MultiSelectBridge.DeduplicateAndPruneNested(
+                items.Where(x => x != null && !string.IsNullOrEmpty(x.Id) && x.CurrentAddress != null));
+            if (items.Count == 0)
             {
-                items = MultiSelectBridge.CombineAndGetSelectedItems();
+                NotificationManager.DisplayWarningNotification(QuickCashLocale.ItemsNotFoundWarning, ENotificationDurationType.Default);
+                return;
             }
-            else if (singleItem != null)
-            {
-                items = new List<Item> { singleItem };
-            }
-            else
-            {
-                var cur = ItemUiContext.Instance?.CurrentItemContext?.Item;
-                if (cur != null) items = new List<Item> { cur };
-                else
-                {
-                    Plugin.LogSource?.LogWarning("[QuickCash] 未找到可出售的目标物品，取消操作");
-                    return;
-                }
-            }
-
-            if (items == null || items.Count == 0) return;
 
             if (items.All(ContextMenuPatch.IsUnsellableComponent))
             {

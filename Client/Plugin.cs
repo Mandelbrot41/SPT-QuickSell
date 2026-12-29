@@ -14,9 +14,10 @@ namespace QuickCashExchangeClient;
 [BepInPlugin("com.mandelbrot41.quicksell", "Mandelbrot41-QuickSell", PluginVersion)]
 [BepInDependency("com.sptushonka.core")]
 [BepInDependency("com.bepis.bepinex.configurationmanager", BepInDependency.DependencyFlags.SoftDependency)]
+[BepInDependency("com.tyfon.uifixes", BepInDependency.DependencyFlags.SoftDependency)]
 public class Plugin : BasePlugin
 {
-    public const string PluginVersion = "1.0.0";
+    public const string PluginVersion = "1.1.0";
     private const string SectionCurrency = "1. Currency";
     private const string SectionFlea = "2. Flea Market";
     private const string SectionMode = "3. Sale Mode";
@@ -187,6 +188,7 @@ public class Plugin : BasePlugin
             new RagfairRatingPatch.AddOfferWindowShowPatch().Enable();
             new LocalizationLanguageUpdatedPatch().Enable();
             TryHookConfigurationManager();
+            MultiSelectBridge.TryInitialize();
 
             LogSource.LogInfo("QuickCashExchangeClient loaded successfully.");
         }

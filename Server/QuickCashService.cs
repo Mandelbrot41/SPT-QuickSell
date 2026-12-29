@@ -817,11 +817,22 @@ public class QuickCashService
         // itemDecision 记录每个物品的售出决策：true 为售出 (sold)，false 为保留 (kept)
         var itemDecision = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
 
+        var eligibleRootIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var rootId in rootItemIds)
+        {
+            if (itemMap.TryGetValue(rootId, out var rootItem)
+                && !IsUnderEquipment(rootItem, equipmentIdStr, itemMap))
+            {
+                eligibleRootIds.Add(rootItem.Id.ToString());
+            }
+        }
+
         var queue = new Queue<Item>();
         foreach (var rootId in rootItemIds)
         {
             if (itemMap.TryGetValue(rootId, out var rootItem)
                 && !IsUnderEquipment(rootItem, equipmentIdStr, itemMap)
+                && !HasSoldAncestor(rootItem, eligibleRootIds, itemMap)
                 && processedIds.Add(rootItem.Id.ToString()))
             {
                 queue.Enqueue(rootItem);
